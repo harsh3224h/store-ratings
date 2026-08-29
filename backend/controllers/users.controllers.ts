@@ -6,7 +6,7 @@ import {
   UsersTable,
   type UserRoles,
 } from "../models/index.ts";
-import { eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import * as bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import dotenv from "dotenv";
@@ -241,38 +241,54 @@ export async function submitStoreRating(
 
 export async function updateRating(req: AuthenticatedRequest, res: Response) {
   if (!req.user) {
-    return res.status(400).json({ error: "You are not authenticated" });
+    return res.status(401).json({
+      error: "You are not authenticated",
+    });
   }
 
   const { newRating, storeId } = req.body;
 
   try {
-    // checking if user already has rated
+    // Find the rating submitted by this user for this store
     const [existingRating] = await db
       .select({
         ratingId: RatingsTable.id,
       })
       .from(RatingsTable)
-      .where(eq(RatingsTable.user_id, req.user.userId));
+      .where(
+        and(
+          eq(RatingsTable.user_id, req.user.userId),
+          eq(RatingsTable.store_id, storeId),
+        ),
+      );
 
     if (!existingRating) {
-      return res
-        .status(404)
-        .json({ error: `No rating found for sotre with id -> ${storeId}` });
+      return res.status(404).json({
+        error: `No rating found for store with id -> ${storeId}`,
+      });
     }
 
-    // updating the rating
-    const [updatedRatingId] = await db
+    // Update only that specific rating
+    const [updatedRating] = await db
       .update(RatingsTable)
-      .set({ rating: newRating })
-      .where(eq(RatingsTable.user_id, req.user.userId))
-      .returning({ id: RatingsTable.id });
+      .set({
+        rating: newRating,
+      })
+      .where(eq(RatingsTable.id, existingRating.ratingId))
+      .returning({
+        id: RatingsTable.id,
+      });
 
-    if (!updatedRatingId) {
-      return res
-        .status(400)
-        .json({ error: "Something bad happened while updating rating" });
+    if (!updatedRating) {
+      return res.status(400).json({
+        error: "Something bad happened while updating rating",
+      });
     }
+
+    return res.status(200).json({
+      message: "Rating updated successfully",
+      ratingId: updatedRating.id,
+    });
   } catch (error) {
     console.error("Something went wrong during updating store rating.", error);
 
@@ -281,7 +297,6 @@ export async function updateRating(req: AuthenticatedRequest, res: Response) {
     });
   }
 }
-
 export async function displayAllStore(
   req: AuthenticatedRequest,
   res: Response,
