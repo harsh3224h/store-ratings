@@ -8,6 +8,6 @@ import {} from "../controllers/admin.controllers.ts";
 import { ensureAuthenticated } from "../middlewares/auth.middleware.ts";
 export const router = express.Router();
 
-router.post("new/rating", ensureAuthenticated, submitStoreRating);
+router.post("/new/rating", ensureAuthenticated, submitStoreRating);
 router.post("/update/rating", ensureAuthenticated, updateRating);
-router.post("/get", ensureAuthenticated, displayAllStore);
+router.get("/get", ensureAuthenticated, displayAllStore);
