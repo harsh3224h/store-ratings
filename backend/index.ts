@@ -1,0 +1,18 @@
+import express from "express";
+import { router as userRouter } from "./routes/users.route.ts";
+import { router as storeRouter } from "./routes/store.routes.ts";
+
+const app = express();
+const PORT = 8000;
+
+// middlewares
+app.use(express.json());
+
+app.get("/", (req, res) => {
+  res.status(200).json({ message: "Welcome to home route" });
+});
+
+app.use("/users", userRouter);
+app.use("/store", storeRouter);
+
+app.listen(PORT, () => console.log(`Server is up and running at port ${PORT}`));
