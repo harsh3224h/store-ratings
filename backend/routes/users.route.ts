@@ -4,9 +4,7 @@ import {
   updateAccountPassword,
   handleUserDeletion,
   handleUserLogIn,
-  submitStoreRating,
-  updateRating,
-  displayAllStore,
+  getProfile,
 } from "../controllers/users.controllers.ts";
 import { ensureAdmin } from "../middlewares/admin.middleware.ts";
 import {
@@ -18,11 +16,13 @@ import {
   displayUsers,
 } from "../controllers/admin.controllers.ts";
 import { ensureAuthenticated } from "../middlewares/auth.middleware.ts";
+
 export const router = express.Router();
 
-// public route
+// public & user account routes
 router.post("/signup", handleUserSignUp);
 router.post("/login", handleUserLogIn);
+router.get("/me", ensureAuthenticated, getProfile);
 router.post("/update/password", ensureAuthenticated, updateAccountPassword);
 router.post("/account/delete", ensureAuthenticated, handleUserDeletion);
 
@@ -42,5 +42,4 @@ router.get(
   ensureAdmin,
   displayStores,
 );
-
 router.get("/admin/get/users", ensureAuthenticated, ensureAdmin, displayUsers);

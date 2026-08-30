@@ -15,8 +15,10 @@ export function ensureAuthenticated(
 ) {
   const authHeader = req.header("Authorization");
 
-  if (!authHeader) {
-    return next();
+  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    return res
+      .status(401)
+      .json({ error: "Access denied. No token provided." });
   }
 
   const token = authHeader.split(" ")[1];
@@ -38,6 +40,8 @@ export function ensureAuthenticated(
 
     return next();
   } catch (error) {
-    return next();
+    return res
+      .status(401)
+      .json({ error: "Invalid or expired token." });
   }
 }
