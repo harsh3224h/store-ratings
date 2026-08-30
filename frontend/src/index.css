@@ -1,0 +1,44 @@
+@import "tailwindcss";
+
+@theme {
+  /* Colors */
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+
+  --color-secondary: #64748b;
+
+  --color-background: #f8fafc;
+  --color-surface: #ffffff;
+
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #64748b;
+
+  --color-success: #16a34a;
+  --color-warning: #f59e0b;
+  --color-danger: #dc2626;
+
+  /* Border radius */
+  --radius-card: 0.75rem;
+  --radius-button: 0.5rem;
+
+  /* Shadows */
+  --shadow-card: 0 1px 3px rgb(0 0 0 / 0.1);
+}
+
+@layer components {
+  .container {
+    @apply bg-surface rounded-card shadow-card border border-gray-200 p-6;
+  }
+
+  .header {
+    @apply w-screen h-16;
+  }
+
+  .header-screen {
+    @apply w-screen h-[calc(100vh-4rem)];
+  }
+
+  .btn-primary {
+    @apply bg-primary text-white rounded-button px-4 py-2 font-medium;
+  }
+}
